@@ -11,10 +11,28 @@ getProjName(){
   echo $PROJ;
 }
 
+# ipsg(){
+# ffmpeg -ss 00:00:00 -i $WAV -t 10 -filter_complex "[0:a]showspectrum=s=1080x1920:mode=combined:slide=scroll:saturation=0.2:scale=log,format=yuv420p[v]" -map "[v]" -map 0:a -b:v 700k -b:a 360k $MP4
+# #ffmpeg -ss 00:00:00 -i /home/joel/motion-picture/03102022180354.mp4 -t 22.784 -filter_complex "[0:a]showspectrum=s=854x480:mode=combined:slide=scroll:saturation=0.2:scale=log,format=yuv420p[v]" -map "[v]" -map 0:a -b:v 700k -b:a 360k 03102022180354-testvid.mp4
+# }
+#
+#
+
+
+
 ipsg(){
-ffmpeg -ss 00:00:00 -i $WAV -t 10 -filter_complex "[0:a]showspectrum=s=1080x1920:mode=combined:slide=scroll:saturation=0.2:scale=log,format=yuv420p[v]" -map "[v]" -map 0:a -b:v 700k -b:a 360k $MP4
-#ffmpeg -ss 00:00:00 -i /home/joel/motion-picture/03102022180354.mp4 -t 22.784 -filter_complex "[0:a]showspectrum=s=854x480:mode=combined:slide=scroll:saturation=0.2:scale=log,format=yuv420p[v]" -map "[v]" -map 0:a -b:v 700k -b:a 360k 03102022180354-testvid.mp4
+  DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$WAV")
+
+  ffmpeg -y -i "$WAV" \
+  -filter_complex "
+    [0:a]showspectrumpic=s=1080x1920:mode=combined:saturation=0.4:scale=log:legend=0[spec];
+    color=c=black:s=1080x1920:d=$DUR[mask];
+    [spec][mask]overlay=x='W*min(1,t/$DUR)':y=0:eval=frame,format=yuv420p[v]
+  " \
+  -map "[v]" -map 0:a \
+  -c:v libx264 -b:v 3500k -c:a aac -b:a 320k -shortest "$MP4"
 }
+
 
 #overlayVideo(){
 #  #echo "TEST"
