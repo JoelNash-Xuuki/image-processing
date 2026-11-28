@@ -6,6 +6,7 @@ MP4R="$HOME/motion-picture/$PROJ-tt.mp4"
 MP4="$HOME/motion-picture/$PROJ.mp4"
 TITLE="$HOME/images/title.png" 
 TESTING="$HOME/images/test.png" 
+WM="$HOME/images/X.png"
 
 getProjName(){
   echo $PROJ;
@@ -25,13 +26,16 @@ ipsg(){
 
   ffmpeg -y -i "$WAV" \
   -filter_complex "
-    [0:a]showspectrumpic=s=1080x1920:mode=combined:saturation=0.4:scale=log:legend=0[spec];
-    color=c=black:s=1080x1920:d=$DUR[mask];
-    [spec][mask]overlay=x='W*min(1,t/$DUR)':y=0:eval=frame,format=yuv420p[v]
+    [0:a]showspectrumpic=s=1080x1920:mode=combined:color=intensity:saturation=0.4:scale=log:legend=0[spec];
+    color=c=black:s=1080x1920:r=60:d=$DUR[bg];
+    [bg][spec]overlay=x=0:y=0[base];
+    color=c=black:s=1080x1920:r=60:d=$DUR[mask];
+    [base][mask]overlay=x='W*min(1,t/$DUR)':y=0:eval=frame,format=yuv420p[v]
   " \
   -map "[v]" -map 0:a \
-  -c:v libx264 -b:v 3500k -c:a aac -b:a 320k -shortest "$MP4"
+  -c:v libx264 -r 60 -b:v 4500k -c:a aac -b:a 320k -shortest "$MP4"
 }
+
 
 
 #overlayVideo(){
@@ -52,7 +56,7 @@ convert -background transparent -fill lightpink \
 }
 
 createWaterMark(){
-  ffmpeg -i $MP4 -vf "movie=$MP4 [watermark]; [in][watermark] overlay [out]" output01.mp4 
+  ffmpeg -i $MP4 -vf "movie=$WM [watermark]; [in][watermark] overlay [out]" output01.mp4 
 }
 
 ipaddimage(){
