@@ -56,8 +56,11 @@ convert -background transparent -fill lightpink \
 }
 
 createWaterMark(){
-  ffmpeg -i $MP4 -vf "movie=$WM [watermark]; [in][watermark] overlay [out]" output01.mp4 
+  ffmpeg -y -i "$MP4" -i "$WM" \
+  -filter_complex "[0:v][1:v]overlay=W-w-40:H-h-40,format=yuv420p[v]" \
+  -map "[v]" -map 0:a -c:v libx264 -b:v 4500k -c:a copy output01.mp4
 }
+
 
 ipaddimage(){
   local image st end
